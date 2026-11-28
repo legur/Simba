@@ -37,7 +37,9 @@ TOP_LEVEL_FIELDS = {
     "ship",
     "price",
     "conditions",
+    "transition",
 }
+REQUIRED_TOP_LEVEL_FIELDS = TOP_LEVEL_FIELDS - {"transition"}
 
 
 def _number(value: Any, name: str, *, minimum: float) -> float:
@@ -73,7 +75,7 @@ def _validate(config: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(config, dict):
         raise ValueError("offer card config must be an object")
     unknown = set(config) - TOP_LEVEL_FIELDS
-    missing = TOP_LEVEL_FIELDS - set(config)
+    missing = REQUIRED_TOP_LEVEL_FIELDS - set(config)
     if unknown or missing:
         raise ValueError(
             f"offer card fields differ: missing={sorted(missing)}, unknown={sorted(unknown)}"
@@ -82,6 +84,9 @@ def _validate(config: dict[str, Any]) -> dict[str, Any]:
     if isinstance(version, bool) or version != 1:
         raise ValueError("schema_version must be 1")
 
+    transition = config.get("transition", "standard")
+    if not isinstance(transition, str) or transition not in {"standard", "linked"}:
+        raise ValueError("transition must be 'standard' or 'linked'")
     price = _object(config["price"], "price", {"amount", "unit"})
     conditions = _object(config["conditions"], "conditions", {"title", "lines"})
     raw_lines = conditions["lines"]
@@ -91,7 +96,11 @@ def _validate(config: dict[str, Any]) -> dict[str, Any]:
     return {
         "schema_version": 1,
         "start": _number(config["start"], "start", minimum=0),
-        "offer_duration": _number(config["offer_duration"], "offer_duration", minimum=4.2),
+        "offer_duration": _number(
+            config["offer_duration"],
+            "offer_duration",
+            minimum=4.8 if transition == "linked" else 4.2,
+        ),
         "conditions_duration": _number(
             config["conditions_duration"], "conditions_duration", minimum=4.2
         ),
@@ -109,6 +118,7 @@ def _validate(config: dict[str, Any]) -> dict[str, Any]:
                 for index, item in enumerate(raw_lines)
             ],
         },
+        "transition": transition,
     }
 
 
@@ -240,25 +250,50 @@ def build(config: dict[str, Any], captions_ass: str | None = None) -> tuple[str,
     phase = start + data["offer_duration"]
     end = phase + data["conditions_duration"]
     header, captions = _caption_source(captions_ass)
+    linked = data["transition"] == "linked"
+    transition_start = phase - 10 / 24
+    expansion_start = phase - 9 / 24
+    offer_text_end = phase - 7 / 24
+    settled = phase + 19 / 24
 
     lines: list[str] = []
-    for panel_start, panel_end, height in (
-        (start + 0.04, phase, 600),
-        (phase, end, 650),
-    ):
+    panel_specs = (
+        (
+            start + 0.04,
+            expansion_start if linked else phase,
+            600,
+            r"\an7\move(80,174,80,150,0,360)\fad(180,0)"
+            if linked
+            else r"\an7\move(80,174,80,150,0,360)\fad(180,150)",
+        ),
+        (
+            settled if linked else phase,
+            end,
+            650,
+            r"\an7\pos(80,150)\fad(0,150)"
+            if linked
+            else r"\an7\move(80,174,80,150,0,360)\fad(180,150)",
+        ),
+    )
+    for panel_start, panel_end, height, entrance in panel_specs:
         panel_tags = (
-            r"\an7\move(80,174,80,150,0,360)\fad(180,150)"
+            entrance
+            +
             r"\1c&H2B1B07&\1a&H22&\3c&H47D7FF&\3a&H99&\bord1.2\shad5\p1"
         )
         lines.append(
             _event(0, panel_start, panel_end, "CardShape", panel_tags, _rounded_box(920, height))
         )
         accent_tags = (
-            r"\an7\pos(136,190)\fad(180,150)\1c&H47D7FF&"
+            (r"\an7\pos(136,190)\fad(180,0)" if linked and height == 600
+             else r"\an7\pos(136,190)\fad(180,150)")
+            + r"\1c&H47D7FF&"
             r"\1a&H00&\bord0\shad0\p1"
         )
+        accent_start = start + 0.18 if linked and height == 600 else panel_start + 0.14
+        accent_end = transition_start if linked and height == 600 else panel_end
         lines.append(
-            _event(1, panel_start + 0.14, panel_end, "CardShape", accent_tags,
+            _event(1, accent_start, accent_end, "CardShape", accent_tags,
                    "m 0 0 l 88 0 88 6 0 6")
         )
 
@@ -279,24 +314,34 @@ def build(config: dict[str, Any], captions_ass: str | None = None) -> tuple[str,
         )
         lines.append(_event(2, event_start, event_end, "CardText", tags, value))
 
-    add_text(start + 0.26, phase, data["direction"], 224, 56, 36)
-    add_text(start + 1.00, phase, data["dates"], 320, 52, 32)
-    add_text(start + 1.70, phase, data["ship"], 400, 46, 32, "F0EAE2")
-    add_text(start + 3.25, phase, data["price"]["amount"], 478, 116, 60, "47D7FF", 20)
-    add_text(start + 3.48, phase, data["price"]["unit"], 628, 44, 32)
+    first_block_end = offer_text_end if linked else phase
+    add_text(start + 0.26, first_block_end, data["direction"], 224, 56, 36)
+    add_text(start + 1.00, first_block_end, data["dates"], 320, 52, 32)
+    add_text(start + 1.70, first_block_end, data["ship"], 400, 46, 32, "F0EAE2")
+    add_text(start + 3.25, first_block_end, data["price"]["amount"], 478, 116, 60, "47D7FF", 20)
+    add_text(start + 3.48, first_block_end, data["price"]["unit"], 628, 44, 32)
 
-    add_text(phase + 0.18, end, data["conditions"]["title"], 224, 54, 36)
+    conditions_base = settled if linked else phase
+    add_text(
+        conditions_base + (0.05 if linked else 0.18),
+        end,
+        data["conditions"]["title"],
+        224,
+        54,
+        36,
+    )
     line_specs = (
-        (0.48, 334, 44, 32, "FFFFFF"),
-        (0.70, 398, 44, 32, "FFFFFF"),
+        (0.27 if linked else 0.48, 334, 44, 32, "FFFFFF"),
+        (0.49 if linked else 0.70, 398, 44, 32, "FFFFFF"),
         (3.00, 532, 44, 32, "FFFFFF"),
         (3.25, 600, 54, 32, "47D7FF"),
     )
     for value, (delay, y, preferred, minimum, colour) in zip(
         data["conditions"]["lines"], line_specs, strict=False
     ):
-        add_text(phase + delay, end, value, y, preferred, minimum, colour)
-    if len(data["conditions"]["lines"]) >= 3:
+        line_base = conditions_base if delay < 1 else phase
+        add_text(line_base + delay, end, value, y, preferred, minimum, colour)
+    if not linked and len(data["conditions"]["lines"]) >= 3:
         divider_tags = (
             r"\an7\pos(136,480)\fad(200,160)\1c&H47D7FF&"
             r"\1a&H66&\bord0\shad0\p1"
@@ -304,6 +349,57 @@ def build(config: dict[str, Any], captions_ass: str | None = None) -> tuple[str,
         lines.append(
             _event(1, phase + 1.0, end, "CardShape", divider_tags,
                    "m 0 0 l 808 0 808 2 0 2")
+        )
+
+    transition_lines: list[str] = []
+    if linked:
+        transition_lines.extend(
+            [
+                _event(
+                    0,
+                    expansion_start,
+                    phase,
+                    "CardShape",
+                    r"\an7\move(80,150,-24,-24,0,375)\1c&H2B1B07&\1a&H22&\3a&HFF&"
+                    r"\bord0\shad0\fscx100\fscy100\t(0,375,\fscx122.608696\fscy328\1a&H00&)\p1",
+                    _rounded_box(920, 600),
+                ),
+                _event(
+                    0,
+                    phase,
+                    phase + 10 / 24 + 1e-9,
+                    "CardShape",
+                    r"\an7\pos(-24,-24)\1c&H2B1B07&\1a&H00&\bord0\shad0\p1",
+                    _rounded_box(1128, 1968),
+                ),
+                _event(
+                    0,
+                    phase + 10 / 24 + 1e-9,
+                    settled,
+                    "CardShape",
+                    r"\an7\move(-24,-24,80,150,0,375)\1c&H2B1B07&\1a&H00&"
+                    r"\3c&H47D7FF&\3a&H99&\bord1.2\shad5\fscx122.608696\fscy302.769231"
+                    r"\t(0,375,\fscx100\fscy100\1a&H22&)\p1",
+                    _rounded_box(920, 650),
+                ),
+                _event(
+                    1,
+                    transition_start,
+                    phase,
+                    "CardShape",
+                    r"\an7\move(136,190,136,480,0,417)\1c&H47D7FF&\1a&H00&"
+                    r"\bord0\shad0\fscx100\fscy100\t(0,417,\fscx918.181818\fscy33.333333\1a&H66&)\p1",
+                    "m 0 0 l 88 0 88 6 0 6",
+                ),
+                _event(
+                    1,
+                    phase,
+                    end,
+                    "CardShape",
+                    r"\an7\pos(136,480)\fad(0,160)\1c&H47D7FF&\1a&H66&\bord0\shad0\p1",
+                    "m 0 0 l 808 0 808 2 0 2",
+                ),
+            ]
         )
 
     output = (
@@ -315,7 +411,7 @@ def build(config: dict[str, Any], captions_ass: str | None = None) -> tuple[str,
         + "\n\n[Events]\n"
         + EVENT_FORMAT
         + "\n"
-        + "\n".join(lines + captions)
+        + "\n".join(lines + captions + transition_lines)
         + "\n"
     )
     receipt = {
@@ -332,6 +428,16 @@ def build(config: dict[str, Any], captions_ass: str | None = None) -> tuple[str,
             "conditions_duration": data["conditions_duration"],
         },
         "caption_events": len(captions),
+        "transition": (
+            {
+                "mode": "linked",
+                "start": transition_start,
+                "settled": settled,
+                "video_crossfade_seconds": 5 / 12,
+            }
+            if linked
+            else {"mode": "standard"}
+        ),
         "generation": {"paid_calls": 0, "network_calls": 0, "renders": 0},
     }
     return output, receipt
@@ -390,3 +496,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
