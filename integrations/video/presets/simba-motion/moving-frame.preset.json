@@ -1,0 +1,7 @@
+{
+  "frame": {"width": 1080, "height": 1920},
+  "window": {"x": 110, "y": 848, "width": 860, "height": 620, "radius": 30, "border_width": 4, "border_color": "#FFD747", "border_opacity": 0.94},
+  "motion": {"amplitude_x": 16, "frequency_x": 1.18, "amplitude_y": 10, "frequency_y": 0.83},
+  "background": {"color": "#071b2b", "blur": 10, "overscan": 16, "opacity": 0.76},
+  "shadow": {"opacity": 0.6, "blur": 32, "offset_y": 18}
+}

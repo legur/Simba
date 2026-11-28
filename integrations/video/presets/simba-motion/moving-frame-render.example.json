@@ -1,0 +1,19 @@
+{
+  "output": "moving-frame-preview.mp4",
+  "clips": [
+    {
+      "src": "moving-frame-clean.mp4"
+    }
+  ],
+  "captions": {
+    "ass": "approved-cards-and-captions.ass"
+  },
+  "audio": {
+    "replace": "approved-audio.wav"
+  },
+  "check": {
+    "platform": "reels",
+    "content": true
+  }
+}
+
