@@ -1,7 +1,7 @@
 {
   "id": "simba-motion",
   "name": "Simba Motion",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "offer_card": {
     "schema_version": 1,
     "builder": "build_offer_card.py",
@@ -61,7 +61,8 @@
     "renderer": "render_moving_frame.mjs",
     "style": "moving-frame.preset.json",
     "example": "moving-frame.example.json",
-    "instructions": "moving-frame-README.md"
+    "instructions": "moving-frame-README.md",
+    "zoom_example": "ship-zoom.example.json",
+    "zoom_instructions": "ship-zoom-README.md"
   }
 }
-

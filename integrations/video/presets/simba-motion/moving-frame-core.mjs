@@ -24,6 +24,10 @@ function exactKeys(value,allowed,name){
   const keys=Object.keys(value),missing=[...allowed].filter(key=>!keys.includes(key)),unknown=keys.filter(key=>!allowed.has(key));
   if(missing.length||unknown.length)throw new TypeError(`${name} fields differ: missing=${missing.join(',')} unknown=${unknown.join(',')}`);
 }
+function exactKeysWithOptional(value,required,optional,name){
+  const keys=Object.keys(value),allowed=new Set([...required,...optional]),missing=[...required].filter(key=>!keys.includes(key)),unknown=keys.filter(key=>!allowed.has(key));
+  if(missing.length||unknown.length)throw new TypeError(`${name} fields differ: missing=${missing.join(',')} unknown=${unknown.join(',')}`);
+}
 function number(value,name,{min=-Infinity,max=Infinity,integer=false}={}){
   if(typeof value!=='number'||!Number.isFinite(value)||value<min||value>max||(integer&&!Number.isInteger(value)))throw new TypeError(`${name} is invalid`);
   return value;
@@ -40,6 +44,10 @@ function localSource(value){
 function pair(value,name){
   if(!Array.isArray(value)||value.length!==2)throw new TypeError(`${name} must contain two times`);
   return value.map((item,index)=>number(item,`${name}[${index}]`,{min:0}));
+}
+function anchor(value,name){
+  if(!Array.isArray(value)||value.length!==2)throw new TypeError(`${name} must contain two coordinates`);
+  return value.map((item,index)=>number(item,`${name}[${index}]`,{min:0,max:1}));
 }
 function validateStyle(input){
   const style=structuredClone(object(input,'style'));exactKeys(style,STYLE_KEYS.root,'style');
@@ -68,11 +76,18 @@ export function validateConfig(input,style=DEFAULT_STYLE){
   if(!Array.isArray(config.windows)||config.windows.length===0)throw new TypeError('windows must be a non-empty array');
   let previousEnd=0;
   config.windows=config.windows.map((raw,index)=>{
-    const item=structuredClone(object(raw,`windows[${index}]`));exactKeys(item,new Set(['enter','exit','crop_y','crop_speed']),`windows[${index}]`);
+    const item=structuredClone(object(raw,`windows[${index}]`));exactKeysWithOptional(item,new Set(['enter','exit','crop_y','crop_speed']),new Set(['zoom']),`windows[${index}]`);
     item.enter=pair(item.enter,`windows[${index}].enter`);item.exit=pair(item.exit,`windows[${index}].exit`);
     item.crop_y=number(item.crop_y,`windows[${index}].crop_y`,{min:0});item.crop_speed=number(item.crop_speed,`windows[${index}].crop_speed`);
     const [a,b]=item.enter,[c,d]=item.exit;
     if(!(a<b&&b<=c&&c<d&&d<=config.duration))throw new RangeError(`windows[${index}] times are invalid`);
+    if('zoom' in item){
+      item.zoom=structuredClone(object(item.zoom,`windows[${index}].zoom`));exactKeys(item.zoom,new Set(['enter','exit','scale','anchor']),`windows[${index}].zoom`);
+      item.zoom.enter=pair(item.zoom.enter,`windows[${index}].zoom.enter`);item.zoom.exit=pair(item.zoom.exit,`windows[${index}].zoom.exit`);
+      item.zoom.scale=number(item.zoom.scale,`windows[${index}].zoom.scale`,{min:1,max:2});item.zoom.anchor=anchor(item.zoom.anchor,`windows[${index}].zoom.anchor`);
+      const [za,zb]=item.zoom.enter,[zc,zd]=item.zoom.exit;
+      if(!(b<=za&&za<zb&&zb<=zc&&zc<zd&&zd<=c))throw new RangeError(`windows[${index}].zoom times are invalid`);
+    }
     if(index>0&&a<previousEnd)throw new RangeError('windows must be ordered and nonoverlapping');
     previousEnd=d;return item;
   });
@@ -94,5 +109,9 @@ export function frameState(time,config,style=DEFAULT_STYLE){
   const cropHeight=Math.min(frame.height,frame.width*height/width);
   const cropTarget=active.crop_y+active.crop_speed*(time-active.enter[0]);
   const cropY=Math.max(0,Math.min(frame.height-cropHeight,cropTarget*amount));
-  return {amount,rect:[x,y,width,height],crop:[0,cropY,frame.width,cropHeight]};
+  if(!active.zoom)return {amount,rect:[x,y,width,height],crop:[0,cropY,frame.width,cropHeight]};
+  const zoom=1+(active.zoom.scale-1)*envelope(time,active.zoom);
+  const cropWidth=frame.width/zoom,zoomedHeight=cropHeight/zoom;
+  const cropX=(frame.width-cropWidth)*active.zoom.anchor[0],zoomedY=cropY+(cropHeight-zoomedHeight)*active.zoom.anchor[1];
+  return {amount,rect:[x,y,width,height],crop:[cropX,zoomedY,cropWidth,zoomedHeight]};
 }

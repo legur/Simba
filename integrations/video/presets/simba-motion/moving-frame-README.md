@@ -64,9 +64,13 @@ python <ffmpeg-skill>/scripts/look.py moving-frame-preview.mp4 --tiles 3x2
 ## Проверки компонента
 
 ```text
-node --test test_moving_frame*.mjs
+node --test test_moving_frame.mjs test_moving_frame_io.mjs test_ship_zoom.mjs
 python -B -m unittest discover -v
 ```
 
 Автоматические проверки геометрии и входов дополняются настоящим локальным рендером и просмотром кадров. Сохранение режима не утверждает новый MP4 и не меняет права публикации.
 
+
+## Опциональное приближение
+
+Начиная с Simba Motion 1.4.0 окно поддерживает `zoom`: см. [ship-zoom-README.md](ship-zoom-README.md) и `ship-zoom.example.json`. Исходный пример `moving-frame.example.json` оставлен без приближения. Изменение кода или параметров требует новой папки кадров; прежний кэш корректно отклоняется, а локальная пересборка не вызывает платную генерацию.
