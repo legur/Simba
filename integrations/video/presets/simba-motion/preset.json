@@ -1,7 +1,12 @@
 {
   "id": "simba-motion",
   "name": "Simba Motion",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "offer_card": {
+    "schema_version": 1,
+    "builder": "build_offer_card.py",
+    "example": "offer-card.example.json"
+  },
   "frame": {
     "width": 1080,
     "height": 1920
@@ -48,3 +53,4 @@
     "output_fps": 24
   }
 }
+
