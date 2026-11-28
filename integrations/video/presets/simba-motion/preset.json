@@ -1,0 +1,50 @@
+{
+  "id": "simba-motion",
+  "name": "Simba Motion",
+  "version": "1.0.0",
+  "frame": {
+    "width": 1080,
+    "height": 1920
+  },
+  "captions": {
+    "style_name": "CaptionMotion",
+    "font": "Arial",
+    "font_size": 62,
+    "y": 1580,
+    "primary_color_ass_bgr": "&H00FFFFFF&",
+    "secondary_color_ass_bgr": "&H000000FF&",
+    "outline_color_ass_bgr": "&H00101820&",
+    "back_color_ass_bgr": "&H68000000",
+    "outline": 3,
+    "shadow": 2,
+    "margin_left": 70,
+    "margin_right": 70,
+    "margin_vertical": 270,
+    "active_color_hex": "#FFD747",
+    "active_color_ass_bgr": "&H0047D7FF&",
+    "active_pop_percent": 106,
+    "active_settle_percent": 102,
+    "active_pop_ms": 140,
+    "max_words_per_group": 4,
+    "max_characters_per_group": 27,
+    "per_word_fade": false
+  },
+  "cards": {
+    "fade_in_ms": 220,
+    "fade_out_ms": 240,
+    "scale_from_percent": 96,
+    "scale_to_percent": 100,
+    "scale_duration_ms": 420,
+    "explicitly_positioned_behavior": "fade-only"
+  },
+  "transitions": {
+    "type": "crossfade",
+    "duration": {
+      "numerator": 5,
+      "denominator": 12
+    },
+    "reference_fps": 24,
+    "reference_overlap_frames": 10,
+    "output_fps": 24
+  }
+}
