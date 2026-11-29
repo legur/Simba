@@ -4,7 +4,7 @@
 Источник: 2026-11-29__SIMBA__ENSANA-MARIANSKE-LAZNE-BLACK-FRIDAY__APPROVED.md
 Формат: рисованный вертикальный ролик 9:16, 25 секунд, Facebook.
 Сценарий: Лео выбрал вариант 1 и дословно уточнил финальный экран.
-Статус: вариант Б «Одна линия». Три иллюстрации готовы; ожидается выбор варианта анимации.
+Статус: вариант Б «Одна линия», анимация 2 «Камера за карандашом». Исходники и английские промпты готовы; расчет A2E и запуск ожидают доступа и согласованного лимита.
 Раскадровки: сгенерированные контактные листы. По выбранной раскадровке подготовлены отдельные чистые изображения сцен. Клипы пока не подготовлены.
 
 ## Выбранный сценарий
@@ -35,7 +35,7 @@ WhatsApp: МАРИАНСКИЕ
 - Б. Одна линия. На одном листе линия арки сменяется краем столика, контуром бассейна и кругами на воде.
 - В. Из эскиза в объем. Легкие черновые линии сменяются все более плотной карандашной штриховкой.
 
-Источник визуалов: ChatGPT ImageGen; прием воссоздан по прямому описанию Лео. Следующий шаг: выбор варианта анимации.
+Источник визуалов: ChatGPT ImageGen; прием воссоздан по прямому описанию Лео. Следующий шаг: расчет A2E для выбранного варианта 2.
 
 ## Выбор Б и подготовка анимации
 
@@ -66,3 +66,19 @@ WhatsApp: МАРИАНСКИЕ
 - 9–20 с · Шезлонг. Карандаш тремя короткими штрихами достраивает шезлонг. Симба медленно откидывается. На фразе «С шезлонгом» карандаш обводит один круг на воде, затем уходит с листа. Камера держит выражение Симбы до конца реплики.
 
 Финальная карточка: 20–25 с; точный текст указан выше. Три анимируемые сцены на монтажной шкале: 5, 4 и 11 секунд. Модель A2E и лимит не подтверждены; запусков анимации нет.
+
+## Утвержденная анимация 2. Камера за карандашом
+
+Лео выбрал «2» после показа трех вариантов движения. Утверждено творческое решение. Отдельные три вертикальных кадра проверены на наличие. Бюджет генерации и подготовки еще не согласован, запросов на загрузку к A2E, расчет через платную подготовку и генерацию не отправлялось.
+
+### English prompts prepared for A2E
+
+Shared for all three: Portrait 9:16. Warm ivory drawing paper, one artist's hand and one graphite pencil. Every newly drawn stroke forms exactly under the moving pencil tip. Preserve previous lines, paper texture, Simba's appearance and the positions of objects. Do not add any text. Match the position and curvature of the continuous line at cuts. The supplied still is the composition and character reference for the completed drawing. No generated speech, captions, overlays or end card.
+
+1. At the arch: The camera smoothly follows the pencil tip to the right along the curve of the arch. In front of the arch, short graphite strokes reveal Simba's mane, business jacket and phone. At the end, Simba lowers his gaze to the screen and the camera pauses at the edge of the arch.
+2. At the table: The camera moves down along the curve to the table. The pencil finishes its edge and pauses for half a second while Simba turns the phone face down. The camera then follows the pencil tip toward the line of the pool.
+3. By the pool: The camera follows the edge of the pool as the pencil completes the lounge chair arm and the edge of Simba's bathrobe. Simba leans back as the camera slows to a stop. The final graphite stroke closes one ripple on the water. Hold a calm, stable composition for the spoken line.
+
+### Предварительная схема расчета
+
+Универсальный runner поддерживает модель a2e и один пятиисекундный выход на входной кадр. Для расчета предложена схема из трех немых клипов по пять секунд. В монтаже: первый клип 5 с, второй сократить до 4 с, третий довести до 11 с удержанием завершенного рисунка под утвержденную реплику, затем статическая карточка 5 с. Итого 25 с. Точную цену и доступность модели по этому набору пока не подтверждали. Текущей среде недоступен локальный токен Wix-шлюза. GitHub quote runner требует уже доступные разрешенные HTTPS-адреса кадров; подтвержденных адресов для A2E нет.
